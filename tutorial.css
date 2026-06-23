@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════
+   tutorial.css — Poder
+   Onboarding overlay: dimmed background + spotlight hole +
+   message box with "Next" button.
+   Self-contained — does not alter any existing game styles.
+═══════════════════════════════════════════════════════ */
+
+/* ── DIM BACKDROP ───────────────────────────────────── */
+/* Two stacked layers create the "hole" effect:
+   #tutOverlay is a full-screen dim layer with a
+   box-shadow "spotlight" cut via #tutSpotlight. */
+#tutOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: none;
+  pointer-events: none; /* clicks pass through to the spotlighted element */
+}
+#tutOverlay.show { display: block; }
+
+/* Spotlight ring — positioned/sized dynamically via JS.
+   box-shadow with a huge spread creates the dark mask
+   everywhere except inside this element's box. */
+#tutSpotlight {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(5, 5, 10, 0.82);
+  transition: top 0.35s ease, left 0.35s ease, width 0.35s ease, height 0.35s ease;
+  pointer-events: none;
+  border: 2px solid var(--accent, #8a64ff);
+  outline: 3px solid rgba(138, 100, 255, 0.25);
+}
+
+/* Pulsing ring to draw the eye */
+#tutSpotlight::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 2px solid var(--accent2, #b88fff);
+  opacity: 0.6;
+  animation: tutPulse 1.4s ease-in-out infinite;
+}
+@keyframes tutPulse {
+  0%, 100% { transform: scale(1);    opacity: 0.55; }
+  50%      { transform: scale(1.06); opacity: 0.15; }
+}
+
+/* Fallback: when no element to spotlight (step 3, 6's "just open"
+   doesn't need one either, but kept for safety), dim everything
+   with no hole. */
+#tutOverlay.no-target #tutSpotlight { display: none; }
+#tutOverlay.no-target {
+  background: rgba(5, 5, 10, 0.82);
+}
+
+/* ── MESSAGE BOX ────────────────────────────────────── */
+#tutBox {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(20px);
+  width: calc(100% - 32px);
+  max-width: 440px;
+  background: var(--surface2, #181828);
+  border: 1px solid var(--accent, #8a64ff);
+  border-radius: var(--radius, 16px);
+  padding: 16px 18px;
+  box-shadow: 0 0 40px rgba(138, 100, 255, 0.3), 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 5001;
+  pointer-events: all;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#tutOverlay.show #tutBox {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#tutBox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#tutBox-step {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text3, #5e567a);
+  font-weight: 600;
+}
+
+#tutBox-skip {
+  font-size: 11px;
+  color: var(--text3, #5e567a);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 4px 6px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#tutBox-skip:active { color: var(--text2, #9b94cc); }
+
+#tutBox-msg {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text, #e8e4ff);
+  margin-bottom: 10px;
+}
+
+#tutBox-progress {
+  font-size: 11px;
+  color: var(--cyan, #3de8c8);
+  margin-bottom: 12px;
+  min-height: 14px;
+}
+
+#tutBox-next {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--accent, #8a64ff);
+  background: rgba(138, 100, 255, 0.15);
+  color: var(--accent2, #b88fff);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+#tutBox-next:active { transform: scale(0.97); background: rgba(138, 100, 255, 0.25); }
+
+/* Disabled state — shown while waiting for the player to
+   complete the step's goal (button hidden, progress text shown instead) */
+#tutBox-next.tut-hidden { display: none; }
+
+/* ── FINAL REWARD TOAST (reuses existing .toast classes
+   from style.css via game.js's showToast — no extra CSS
+   needed for that part) ───────────────────────────────── */

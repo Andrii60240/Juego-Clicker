@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background — full bleed for maskable icon safe zone -->
+  <rect width="512" height="512" fill="#0a0a12"/>
+
+  <!-- Outer glow ring -->
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#8a64ff" stroke-width="6" opacity="0.35"/>
+  <circle cx="256" cy="256" r="185" fill="#11111e" stroke="#8a64ff" stroke-width="2" opacity="0.6"/>
+
+  <!-- Inner subtle radial glow behind bolt -->
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#8a64ff" stop-opacity="0.4"/>
+    <stop offset="100%" stop-color="#0a0a12" stop-opacity="0"/>
+  </radialGradient>
+  <circle cx="256" cy="256" r="160" fill="url(#glow)"/>
+
+  <!-- Lightning bolt — main shape -->
+  <polygon
+    points="300,110 210,265 258,265 212,402 330,222 276,222"
+    fill="#b88fff"
+  />
+
+  <!-- Highlight on bolt — left face brighter -->
+  <polygon
+    points="300,110 258,265 210,265"
+    fill="#d4aaff"
+  />
+
+  <!-- Cyan accent line at the bottom of bolt -->
+  <polygon
+    points="212,402 258,265 276,265 330,222 278,222"
+    fill="#3de8c8"
+    opacity="0.7"
+  />
+
+  <!-- Small glow dot at top of bolt -->
+  <circle cx="300" cy="115" r="10" fill="#ffffff" opacity="0.5"/>
+</svg>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="google" content="notranslate">
+<title>Juego Clicker</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8a64ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juego Clicker">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<!-- Styles -->
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tutorial.css">
+</head>
+<body translate="no">
+
+<!-- ════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════ -->
+<div class="header">
+  <p class="game-title">⚡ Juego Clicker</p>
+  <div class="rank-badge" id="rankBadge">🌱 Novato</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     ACTIVE EVENT BANNER
+════════════════════════════════════════════════════ -->
+<div class="event-banner" id="eventBanner">
+  <div class="event-banner-inner">
+    <span id="eventBannerIcon">⚡</span>
+    <span id="eventBannerText">¡Evento activo!</span>
+    <span class="event-banner-timer" id="eventBannerTimer">30s</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     RESOURCE STATS
+════════════════════════════════════════════════════ -->
+<div class="stats">
+  <div class="resource-display">
+    <div class="resource-main">
+      <div class="resource-value" id="resDisplay">0</div>
+      <div class="resource-label">Potencia</div>
+      <!-- Progress bar toward first prestige (hidden after prestige) -->
+      <div class="progress-wrap" id="prestigeProgressWrap" style="display:none">
+        <div class="progress-bar" id="prestigeProgress" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="resource-side">
+      <div class="per-sec" id="psDisplay">0.0/s</div>
+      <div class="per-sec-label">Pasivo</div>
+      <div class="per-click" id="pcDisplay">+1/clic</div>
+    </div>
+  </div>
+
+  <!-- Shown after first prestige -->
+  <div class="prestige-bar" id="prestigeBar" style="display:none">
+    <span>Estrellas: <b id="prestigeCount">0</b>★</span>
+    <span>Logros: <b id="achBonusDisplay">+0%</b></span>
+    <span>Multiplicador: <span class="prestige-mult" id="prestigeMult">×1.00</span></span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     CLICK BUTTON
+════════════════════════════════════════════════════ -->
+<div class="click-area">
+  <button class="click-btn" id="clickBtn" onclick="doClick(event)">
+    <span class="click-icon">⚡</span>
+    <span class="click-label">CLIC</span>
+    <span class="click-crit" id="critChanceLabel">⚡ crítico 5%</span>
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     TAB BAR
+     NOTE: each button has its own id (tabBtn*) separate from
+     the panel-section id (tab*) below — the tutorial spotlights
+     these button ids, never the content panels, since panels
+     are display:none when inactive and return a zero-size rect.
+════════════════════════════════════════════════════ -->
+<div class="tabs">
+  <button class="tab-btn active" id="tabBtnUpgrades"     onclick="switchTab('upgrades',this)">Mejoras</button>
+  <button class="tab-btn"        id="tabBtnAchievements" onclick="switchTab('achievements',this)">
+    Logros<span class="tab-badge" id="achTabBadge"></span>
+  </button>
+  <button class="tab-btn"        id="tabBtnCards"        onclick="switchTab('cards',this)">
+    Cartas<span class="tab-badge" id="cardTabBadge"></span>
+  </button>
+  <button class="tab-btn"        id="tabBtnPrestige"     onclick="switchTab('prestige',this)">Prestigio</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     PANEL SECTIONS
+════════════════════════════════════════════════════ -->
+<div class="panel">
+
+  <!-- ── Upgrades ─────────────────────────────────── -->
+  <div class="panel-section visible" id="tabUpgrades">
+    <div id="upgradesList"></div>
+  </div>
+
+  <!-- ── Achievements ──────────────────────────────── -->
+  <div class="panel-section" id="tabAchievements">
+    <div class="ach-header">
+      <span class="ach-title">Logros</span>
+      <span class="ach-count" id="achCountDisplay">0 / 30</span>
+    </div>
+    <div class="ach-bonus-bar">
+      <span>Bono total de logros</span>
+      <span class="ach-bonus-val" id="achBonusVal">+0%</span>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+
+  <!-- ── Cards ─────────────────────────────────────── -->
+  <div class="panel-section" id="tabCards">
+    <div class="cards-header">
+      <span class="ach-title">Colección de cartas</span>
+      <span class="ach-count" id="cardCountDisplay">0 cartas</span>
+    </div>
+    <div class="cards-summary" id="cardSummary"></div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+
+  <!-- ── Prestige + Research ───────────────────────── -->
+  <div class="panel-section" id="tabPrestige">
+    <div class="prestige-panel">
+
+      <!-- Reward preview -->
+      <div class="prestige-preview">
+        <div class="prestige-title">Al reiniciar obtendrás</div>
+        <div class="prestige-reward" id="prestigeRewardDisplay">0</div>
+        <div class="prestige-reward-label">★ Estrellas + 1 Punto de Investigación</div>
+        <div class="prestige-formula" id="prestigeFormulaEl">Necesitas acumular 1M en esta partida</div>
+      </div>
+
+      <!-- Active bonuses summary -->
+      <div class="prestige-perks">
+        <div class="prestige-perks-title">Bonos de estrellas y sistemas</div>
+        <div class="perk-row">
+          <span class="perk-icon">⚡</span><span>Multiplicador de estrellas</span>
+          <span class="perk-val" id="perkMult">×1.00</span>
+        </div>
+        <div class="perk-row">
+          <span class="perk-icon">🃏</span><span>Bono de cartas</span>
+          <span class="perk-val" id="perkCards">+0%</span>
+        </div>
+        <div class="perk-row">
+          <span class="perk-icon">🏆</span><span>Bono de logros</span>
+          <span class="perk-val" id="perkAch">+0%</span>
+        </div>
+      </div>
+
+      <!-- History (shown after first prestige) -->
+      <div class="prestige-history" id="prestigeHistory" style="display:none">
+        <div class="prestige-history-item">
+          <span class="prestige-history-val" id="histCount">0</span>
+          <span>Reinicios</span>
+        </div>
+        <div class="prestige-history-item">
+          <span class="prestige-history-val" id="histStars">0</span>
+          <span>Estrellas</span>
+        </div>
+        <div class="prestige-history-item">
+          <span class="prestige-history-val" id="histRP">0</span>
+          <span>PI</span>
+        </div>
+      </div>
+
+      <button class="prestige-btn" id="prestigeBtn" onclick="doPrestige()" disabled>
+        🌟 Reiniciar progreso
+      </button>
+      <div class="prestige-warn" id="prestigeWarn"></div>
+
+      <!-- Research (shown after first prestige) -->
+      <div id="researchSection" style="display:none">
+        <div class="research-section">
+          <div class="research-header">Investigación</div>
+          <div class="research-points-bar">
+            <span>Puntos de investigación</span>
+            <span class="rp-val" id="rpDisplay">0 PI</span>
+          </div>
+          <div id="researchList"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /panel -->
+
+<!-- ════════════════════════════════════════════════════
+     OVERLAYS & NOTIFICATIONS
+════════════════════════════════════════════════════ -->
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">🎉</span>
+  <span id="toastMsg">¡Evento!</span>
+</div>
+
+<!-- Critical click overlay -->
+<div class="crit-overlay" id="critOverlay">⚡ POTENCIA CRÍTICA ⚡</div>
+
+<!-- Rank-up overlay -->
+<div class="rank-overlay" id="rankOverlay">
+  <div class="rank-overlay-box">
+    <div class="rank-overlay-label">¡Nuevo rango!</div>
+    <div class="rank-overlay-icon" id="rankOverlayIcon">🏆</div>
+    <div class="rank-overlay-name" id="rankOverlayName">Rango</div>
+    <div class="rank-overlay-sub"  id="rankOverlaySub">¡Hola!</div>
+    <button class="rank-overlay-close" onclick="closeRankOverlay()">CONTINUAR</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     SCRIPTS  — load order matters:
+       0. i18n.js         STRINGS — centralized Spanish text,
+                           must load before any file that
+                           reads from it while building data
+       1. save.js         STATE, formatNum, saveGame/loadGame
+       2. upgrades.js     UPGRADES data + render/buy
+       3. achievements.js ACHIEVEMENTS data + check/render
+       4. cards.js        CARD_DEFS + grant/render
+       5. prestige.js     RESEARCH + prestige logic/render
+       6. game.js         stat calculators, loop, init
+       7. tutorial.js     onboarding overlay (wraps the above,
+                           changes no existing logic)
+════════════════════════════════════════════════════ -->
+<script src="i18n.js"></script>
+<script src="save.js"></script>
+<script src="upgrades.js"></script>
+<script src="achievements.js"></script>
+<script src="cards.js"></script>
+<script src="prestige.js"></script>
+<script src="game.js"></script>
+<script src="tutorial.js"></script>
+
+</body>
+</html>
